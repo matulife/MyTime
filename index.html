@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./icons/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <title>My Time’s Up!</title>
   <style>
     :root {
@@ -36,8 +36,8 @@
       --card-w: min(86vw, 310px);
       --card-h: calc(var(--card-w) * 1.38);
       --radius: 20px;
-      --font-display: "Fredoka", "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
-      --font-body: "Nunito", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-display: "Outfit", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+      --font-body: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -94,23 +94,28 @@
     }
 
     .brand-icon {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       flex-shrink: 0;
-      border-radius: 13px;
-      background: linear-gradient(135deg, var(--blue), var(--navy));
-      border: 3px solid var(--amber);
+      border-radius: 15px;
+      background: linear-gradient(145deg, #0ea5e9 0%, #0f2c59 100%);
+      border: 2.5px solid var(--amber);
       display: grid;
       place-items: center;
-      box-shadow: 0 4px 0 var(--navy-dark);
+      box-shadow: 0 4px 0 var(--navy-dark), 0 0 0 2px rgba(255, 193, 7, 0.25);
+      position: relative;
     }
 
     .brand h1 {
       margin: 0;
       font-family: var(--font-display);
-      font-size: clamp(1.2rem, 4.5vw, 1.8rem);
-      color: var(--navy);
-      letter-spacing: -0.01em;
+      font-size: clamp(1.28rem, 4.7vw, 1.92rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      background: linear-gradient(90deg, var(--navy) 0%, #0066a8 65%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -788,10 +793,20 @@
       <div class="topbar-top">
         <div class="brand">
           <div class="brand-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <path d="M6 2h12v4l-4 5 4 5v4H6v-4l4-5-4-5V2z" fill="#ffc107" stroke="#fffdf5" stroke-width="1.6" stroke-linejoin="round"/>
-              <path d="M8.5 5h7L12 9.2 8.5 5z" fill="#fffdf5"/>
-              <path d="M8 19h8l-4-4.5L8 19z" fill="#0082ca"/>
+            <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+              <defs>
+                <linearGradient id="hgGold" x1="6" y1="4" x2="26" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffe57f"/>
+                  <stop offset="100%" stop-color="#f59e0b"/>
+                </linearGradient>
+              </defs>
+              <circle cx="25.5" cy="7" r="1.6" fill="#fffdf5"/>
+              <path d="M25.5 11.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6.6-1.5z" fill="#ffc107"/>
+              <rect x="7" y="4.5" width="18" height="3" rx="1.5" fill="#fffdf5"/>
+              <rect x="7" y="24.5" width="18" height="3" rx="1.5" fill="#fffdf5"/>
+              <path d="M9.5 7.5h13v3.2L16 16l6.5 5.3v3.2h-13v-3.2L16 16 9.5 10.7V7.5z" fill="url(#hgGold)" stroke="#091d3d" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M12 10h8l-4 3.6L12 10z" fill="#fffdf5" opacity="0.9"/>
+              <path d="M11.5 22.5h9L16 18.2l-4.5 4.3z" fill="#38bdf8"/>
             </svg>
           </div>
           <div style="min-width:0;">
@@ -1106,7 +1121,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "my_times_up_v4";
+    const STORAGE_KEY = "my_times_up_v5";
     const I18N = {
       es: {
         tagline: "Crea tu propio mazo, juega en 3 rondas y comparte el enlace",
@@ -1464,12 +1479,6 @@
           <label class="field">
             ${escapeHtml(t("teamLabel"))} ${i + 1}
             <input type="text" data-team-name="${i}" value="${escapeHtml(state.teamNames[i] || `Equipo ${i + 1}`)}" />
-          </label>
-          <label class="field">
-            ${escapeHtml(t("peopleLabel"))}
-            <select data-team-size="${i}">
-              ${[2, 3, 4].map(n => `<option value="${n}" ${state.teamSizes[i] === n ? "selected" : ""}>${n} ${escapeHtml(t("peopleOpt"))}</option>`).join("")}
-            </select>
           </label>
         `;
         wrap.appendChild(card);
