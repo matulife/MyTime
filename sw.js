@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-times-up-v3";
+const CACHE_NAME = "my-times-up-v4";
 const ASSETS = [
   "./",
   "./index.html",
