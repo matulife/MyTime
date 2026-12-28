@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f2c59" />
+  <title>My Time’s Up!</title>
+  <style>
+    :root {
+      --navy: #0f2c59;
+      --blue: #0082ca;
+      --amber: #ffc107;
+      --cream: #fffdf5;
+      --ink: #132238;
+      --muted: #556987;
+      --ok: #15803d;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --card-w: min(82vw, 310px);
+      --card-h: calc(var(--card-w) * 1.38);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #184485 0%, var(--navy) 65%);
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: 16px 14px 36px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header.topbar {
+      background: var(--cream);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      border: 3px solid var(--amber);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 4vw, 1.85rem);
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel {
+      background: var(--cream);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .screen { display: none; flex-direction: column; gap: 16px; }
+    .screen.active { display: flex; }
+
+    h2 {
+      margin: 0 0 6px;
+      color: var(--navy);
+      font-size: 1.25rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      font-size: 1rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--blue);
+      border-color: var(--blue);
+    }
+
+    .teams-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .team-card {
+      background: #f8fafc;
+      border: 1.5px solid #dbeafe;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      min-height: 46px;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-accent { background: var(--amber); color: var(--navy); }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: #e2e8f0; color: var(--navy); }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Carta 3D */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 0;
+    }
+
+    .card-scene {
+      width: var(--card-w);
+      height: var(--card-h);
+      perspective: 1100px;
+      cursor: pointer;
+    }
+
+    .card-3d {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-3d.flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 14px 28px rgba(15, 44, 89, 0.32);
+      border: 6px solid var(--navy);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      text-align: center;
+    }
+
+    .card-back {
+      background: repeating-conic-gradient(from 0deg, var(--blue) 0deg 15deg, #164e96 15deg 30deg);
+      color: var(--cream);
+    }
+
+    .card-back .badge {
+      background: var(--amber);
+      color: var(--navy);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 1.1rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-front {
+      background: var(--cream);
+      transform: rotateY(180deg);
+      border-color: var(--amber);
+    }
+
+    .card-word {
+      color: var(--navy);
+      font-weight: 900;
+      line-height: 1.12;
+      word-break: break-word;
+      max-width: 100%;
+    }
+
+    .timer-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .timer-bar-bg {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--blue);
+      transition: width 0.25s linear, background-color 0.25s ease;
+    }
+
+    .timer-bar.urgent { background: var(--danger); }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .score-pill {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 2px solid transparent;
+    }
+
+    .score-pill.active {
+      border-color: var(--blue);
+      background: #e0f2fe;
+    }
+
+    .deck-manager-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .deck-item {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .deck-item input {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 0.95rem;
+    }
+
+    .muted { color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1 id="brandTitle">My Time’s Up!</h1>
+        <p id="brandTagline">Crea tu propio mazo, juega en 3 rondas y comparte el enlace</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-ghost" id="btnOpenDeck">Cartas (<span id="deckCountBadge">0</span>)</button>
+        <button class="btn-ghost" id="btnShare">Compartir</button>
+      </div>
+    </header>
+
+    <!-- CONFIGURACIÓN -->
+    <section class="panel screen active" id="screenSetup">
+      <h2>Configuración de la partida</h2>
+      <div class="grid-2">
+        <label class="field">
+          Nombre del juego
+          <input type="text" id="gameTitleInput" maxlength="48" />
+        </label>
+        <label class="field">
+          Subtítulo / lema
+          <input type="text" id="gameTaglineInput" maxlength="90" />
+        </label>
+        <label class="field">
+          Número de equipos
+          <select id="teamCountSelect">
+            <option value="2">2 equipos</option>
+            <option value="3">3 equipos</option>
+            <option value="4">4 equipos</option>
+            <option value="5">5 equipos</option>
+            <option value="6">6 equipos</option>
+          </select>
+        </label>
+        <label class="field">
+          Cartas por partida
+          <select id="cardLimitSelect">
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="30">30</option>
+            <option value="40">40</option>
+            <option value="50">50</option>
+            <option value="all" selected>Todas</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="teams-list" id="teamsEditor"></div>
+
+      <div class="row-actions">
+        <label class="btn-ghost" style="display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:12px;font-weight:700;cursor:pointer;">
+          <input type="checkbox" id="tickToggleSetup" checked />
+          Tic-tac progresivo
+        </label>
+        <button class="btn-ghost" id="btnShufflePreview">Barajar mazo</button>
+        <button class="btn-primary" id="btnStartGame">Empezar partida</button>
+      </div>
+      <p class="muted" id="setupStatus"></p>
+    </section>
+
+    <!-- GESTOR DE CARTAS -->
+    <section class="panel screen" id="screenDeck">
+      <div class="hud">
+        <h2>Tu mazo personalizado</h2>
+        <button class="btn-ghost" id="btnBackFromDeck">Volver</button>
+      </div>
+
+      <div class="row-actions">
+        <input type="text" id="newCardInput" placeholder="Añadir nombre, personaje, película..." style="flex:1;min-width:200px;" />
+        <button class="btn-ok" id="btnAddCard">Añadir</button>
+      </div>
+
+      <div class="grid-2">
+        <input type="text" id="searchCardInput" placeholder="Buscar en tu mazo..." />
+        <div class="row-actions">
+          <button class="btn-ghost" id="btnExportJson">Exportar JSON</button>
+          <button class="btn-ghost" id="btnImportJson">Importar JSON</button>
+          <button class="btn-danger" id="btnClearDeck">Vaciar</button>
+        </div>
+      </div>
+
+      <textarea id="jsonBox" rows="4" style="display:none;" placeholder="Pega aquí un array JSON de nombres, ej.: [&quot;Frida Kahlo&quot;, &quot;Saturno&quot;]"></textarea>
+      <button class="btn-primary" id="btnApplyJson" style="display:none;align-self:flex-start;">Aplicar JSON</button>
+
+      <div class="deck-manager-list" id="deckList"></div>
+    </section>
+
+    <!-- TURNO PREPARADO -->
+    <section class="panel screen" id="screenReady">
+      <h2 id="readyRoundTitle">Ronda 1</h2>
+      <p class="muted" id="readyRoundRule"></p>
+      <p><strong id="readyTeamName">Equipo 1</strong> — Cartas restantes: <span id="readyRemaining">0</span></p>
+      <div class="scoreboard" id="scoreboardReady"></div>
+      <div class="row-actions">
+        <button class="btn-accent" id="btnStartTurn">Iniciar turno (30 s)</button>
+        <button class="btn-ghost" id="btnAbortGame">Salir a configuración</button>
+      </div>
+    </section>
+
+    <!-- TURNO EN JUEGO -->
+    <section class="panel screen" id="screenTurn">
+      <div class="hud">
+        <span id="turnMeta">Ronda 1 · Equipo 1</span>
+        <span>Tiempo: <strong id="timerText">30</strong>s</span>
+        <span>Pendientes: <strong id="remainingText">0</strong></span>
+      </div>
+
+      <div class="timer-wrap">
+        <div class="timer-bar-bg">
+          <div class="timer-bar" id="timerBar"></div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="card-scene" id="cardScene" role="button" tabindex="0" aria-label="Voltear carta">
+          <div class="card-3d" id="card3d">
+            <div class="card-face card-back">
+              <div class="badge">PULSA PARA VER</div>
+            </div>
+            <div class="card-face card-front">
+              <div class="card-word" id="cardWord">---</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-actions" id="cardActions" style="display:none;">
+          <button class="btn-ok" id="btnCorrect">ACERTADA (+1)</button>
+          <button class="btn-warn" id="btnPass">PASO</button>
+        </div>
+      </div>
+
+      <div class="scoreboard" id="scoreboardTurn"></div>
+
+      <div class="row-actions">
+        <button class="btn-ghost" id="btnTickTurn">Tic-tac: ON</button>
+        <button class="btn-ghost" id="btnEndTurnEarly">Terminar turno</button>
+      </div>
+    </section>
+
+    <!-- FINAL DE RONDA -->
+    <section class="panel screen" id="screenRoundEnd">
+      <h2 id="roundEndTitle">Fin de ronda</h2>
+      <p class="muted" id="roundEndSummary"></p>
+      <div class="scoreboard" id="scoreboardRoundEnd"></div>
+      <div class="row-actions">
+        <button class="btn-primary" id="btnNextRound">Siguiente ronda</button>
+        <button class="btn-ghost" id="btnAbortGame2">Salir a configuración</button>
+      </div>
+    </section>
+
+    <!-- RESULTADOS FINALES -->
+    <section class="panel screen" id="screenFinal">
+      <h2>Clasificación final</h2>
+      <p id="winnerText" style="font-size:1.15rem;font-weight:800;color:var(--navy);"></p>
+      <div class="scoreboard" id="scoreboardFinal"></div>
+      <div class="row-actions">
+        <button class="btn-accent" id="btnPlayAgain">Jugar otra vez</button>
+        <button class="btn-ghost" id="btnBackSetupFinal">Cambiar configuración</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "my_times_up_v1";
+    const ROUNDS = [
+      { n: 1, title: "Ronda 1 · Descripción libre", rule: "Describe el nombre sin pronunciarlo ni traducirlo." },
+      { n: 2, title: "Ronda 2 · Una palabra", rule: "Solo puedes decir una palabra como pista." },
+      { n: 3, title: "Ronda 3 · Mímica", rule: "Representa el nombre con gestos y sonidos, sin palabras." }
+    ];
+    const DEFAULT_DECK = [
+      "Don Quijote", "Ada Lovelace", "Saturno", "La Mona Lisa", "Tetris",
+      "Churro con chocolate", "El Triángulo de las Bermudas", "Michael Jordan",
+      "Viaje en el tiempo", "Croissant", " Sherlock Holmes", "Aurora boreal"
+    ].map(s => s.trim());
+
+    let state = loadState();
+    let audioCtx = null;
+    let timerInterval = null;
+    let timeLeft = 30;
+    let turnLocked = false;
+    let cardRevealed = false;
+
+    function defaultState() {
+      return {
+        title: "My Time’s Up!",
+        tagline: "Crea tu propio mazo, juega en 3 rondas y comparte el enlace",
+        teamCount: 2,
+        teamNames: ["Equipo 1", "Equipo 2", "Equipo 3", "Equipo 4", "Equipo 5", "Equipo 6"],
+        teamSizes: [2, 2, 2, 2, 2, 2],
+        cardLimit: "all",
+        tickEnabled: true,
+        deck: [...DEFAULT_DECK],
+        game: null
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, game: null };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      const toSave = { ...state, game: null };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+    }
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration, type = "sine", gainVal = 0.14) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    const sfx = {
+      ok() { playTone(660, 0.12, "triangle", 0.16); setTimeout(() => playTone(880, 0.16, "triangle", 0.16), 90); },
+      pass() { playTone(260, 0.18, "sawtooth", 0.12); },
+      alarm() {
+        playTone(520, 0.15, "square", 0.14);
+        setTimeout(() => playTone(520, 0.15, "square", 0.14), 190);
+        setTimeout(() => playTone(390, 0.32, "square", 0.14), 380);
+      },
+      tick(urgent) {
+        playTone(urgent ? 1050 : 720, urgent ? 0.06 : 0.035, "sine", urgent ? 0.16 : 0.05);
+      }
+    };
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function fitCardWord(text) {
+      const el = document.getElementById("cardWord");
+      el.textContent = text;
+      const len = text.length;
+      if (len <= 10) el.style.fontSize = "2.25rem";
+      else if (len <= 18) el.style.fontSize = "1.75rem";
+      else if (len <= 28) el.style.fontSize = "1.35rem";
+      else el.style.fontSize = "1.08rem";
+    }
+
+    function renderBrand() {
+      document.title = state.title || "My Time’s Up!";
+      document.getElementById("brandTitle").textContent = state.title || "My Time’s Up!";
+      document.getElementById("brandTagline").textContent = state.tagline || "";
+      document.getElementById("deckCountBadge").textContent = state.deck.length;
+    }
+
+    function renderTeamsEditor() {
+      const wrap = document.getElementById("teamsEditor");
+      wrap.innerHTML = "";
+      for (let i = 0; i < state.teamCount; i++) {
+        const card = document.createElement("div");
+        card.className = "team-card";
+        card.innerHTML = `
+          <label class="field">
+            Nombre del equipo ${i + 1}
+            <input type="text" data-team-name="${i}" value="${escapeHtml(state.teamNames[i] || `Equipo ${i + 1}`)}" />
+          </label>
+          <label class="field">
+            Personas
+            <select data-team-size="${i}">
+              ${[2, 3, 4].map(n => `<option value="${n}" ${state.teamSizes[i] === n ? "selected" : ""}>${n} personas</option>`).join("")}
+            </select>
+          </label>
+        `;
+        wrap.appendChild(card);
+      }
+
+      wrap.querySelectorAll("[data-team-name]").forEach(inp => {
+        inp.addEventListener("input", e => {
+          const idx = Number(e.target.dataset.teamName);
+          state.teamNames[idx] = e.target.value;
+          saveState();
+        });
+      });
+
+      wrap.querySelectorAll("[data-team-size]").forEach(sel => {
+        sel.addEventListener("change", e => {
+          const idx = Number(e.target.dataset.teamSize);
+          state.teamSizes[idx] = Number(e.target.value);
+          saveState();
+        });
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderDeckManager() {
+      const q = document.getElementById("searchCardInput").value.trim().toLowerCase();
+      const list = document.getElementById("deckList");
+      list.innerHTML = "";
+      state.deck.forEach((name, idx) => {
+        if (q && !name.toLowerCase().includes(q)) return;
+        const row = document.createElement("div");
+        row.className = "deck-item";
+        row.innerHTML = `
+          <input type="text" value="${escapeHtml(name)}" aria-label="Editar carta ${idx + 1}" />
+          <button class="btn-danger" style="padding:8px 12px;min-height:38px;">Borrar</button>
+        `;
+        const inp = row.querySelector("input");
+        inp.addEventListener("change", () => {
+          const v = inp.value.trim();
+          if (v) state.deck[idx] = v;
+          saveState();
+          renderBrand();
+        });
+        row.querySelector("button").addEventListener("click", () => {
+          state.deck.splice(idx, 1);
+          saveState();
+          renderBrand();
+          renderDeckManager();
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function renderScoreboard(containerId, showRoundDelta = false) {
+      const el = document.getElementById(containerId);
+      if (!state.game || !el) return;
+      const g = state.game;
+      el.innerHTML = g.teams.map((t, idx) => `
+        <div class="score-pill ${idx === g.currentTeam ? "active" : ""}">
+          <span>${escapeHtml(t.name)}</span>
+          <strong>${t.totalScore} pts${showRoundDelta ? ` (+${t.roundScore})` : ""}</strong>
+        </div>
+      `).join("");
+    }
+
+    function startGame() {
+      unlockAudio();
+      if (state.deck.length === 0) {
+        document.getElementById("setupStatus").textContent = "Añade al menos 1 carta antes de empezar.";
+        return;
+      }
+      const limit = state.cardLimit === "all" ? state.deck.length : Math.min(Number(state.cardLimit), state.deck.length);
+      const selectedDeck = shuffle(state.deck).slice(0, limit);
+
+      const teams = [];
+      for (let i = 0; i < state.teamCount; i++) {
+        const raw = (state.teamNames[i] || "").trim();
+        teams.push({ name: raw || `Equipo ${i + 1}`, totalScore: 0, roundScore: 0 });
+      }
+
+      state.game = {
+        roundIndex: 0,
+        currentTeam: 0,
+        masterDeck: selectedDeck,
+        drawPile: shuffle(selectedDeck),
+        teams
+      };
+      prepareTurnScreen();
+    }
+
+    function prepareTurnScreen() {
+      clearInterval(timerInterval);
+      const g = state.game;
+      const r = ROUNDS[g.roundIndex];
+      const team = g.teams[g.currentTeam];
+      document.getElementById("readyRoundTitle").textContent = r.title;
+      document.getElementById("readyRoundRule").textContent = r.rule;
+      document.getElementById("readyTeamName").textContent = team.name;
+      document.getElementById("readyRemaining").textContent = g.drawPile.length;
+      renderScoreboard("scoreboardReady", true);
+      showScreen("screenReady");
+    }
+
+    function startTurn() {
+      unlockAudio();
+      const g = state.game;
+      const r = ROUNDS[g.roundIndex];
+      const team = g.teams[g.currentTeam];
+      timeLeft = 30;
+      turnLocked = false;
+      cardRevealed = false;
+
+      document.getElementById("card3d").classList.remove("flipped");
+      document.getElementById("cardActions").style.display = "none";
+      document.getElementById("turnMeta").textContent = `${r.title} · ${team.name}`;
+      updateCardAndHud();
+      updateTickButtonLabel();
+      renderScoreboard("scoreboardTurn", true);
+      showScreen("screenTurn");
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (turnLocked) return;
+        timeLeft -= 1;
+        updateTimerUI();
+        if (state.tickEnabled && timeLeft > 0) {
+          sfx.tick(timeLeft <= 5);
+        }
+        if (timeLeft <= 0) {
+          finishTurn(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      document.getElementById("timerText").textContent = Math.max(0, timeLeft);
+      const bar = document.getElementById("timerBar");
+      bar.style.width = `${Math.max(0, (timeLeft / 30) * 100)}%`;
+      bar.classList.toggle("urgent", timeLeft <= 5);
+    }
+
+    function updateCardAndHud() {
+      const g = state.game;
+      document.getElementById("remainingText").textContent = g.drawPile.length;
+      fitCardWord(g.drawPile[0] || "");
+      updateTimerUI();
+    }
+
+    function finishTurn(byTimeout) {
+      clearInterval(timerInterval);
+      turnLocked = true;
+      document.getElementById("cardActions").style.display = "none";
+      if (byTimeout) sfx.alarm();
+      state.game.currentTeam = (state.game.currentTeam + 1) % state.game.teams.length;
+      setTimeout(() => prepareTurnScreen(), byTimeout ? 700 : 120);
+    }
+
+    function handleRoundComplete() {
+      clearInterval(timerInterval);
+      const g = state.game;
+      const r = ROUNDS[g.roundIndex];
+      const sorted = [...g.teams].sort((a, b) => b.totalScore - a.totalScore);
+      const topScore = sorted[0].totalScore;
+      const leaders = sorted.filter(t => t.totalScore === topScore).map(t => t.name);
+
+      document.getElementById("roundEndTitle").textContent = `Fin de ${r.title}`;
+      document.getElementById("roundEndSummary").textContent =
+        leaders.length > 1
+          ? `Empate en cabeza (${leaders.join(", ")}) con ${topScore} pts.`
+          : `Va ganando ${leaders[0]} con ${topScore} pts.`;
+      renderScoreboard("scoreboardRoundEnd", true);
+      document.getElementById("btnNextRound").textContent =
+        g.roundIndex < ROUNDS.length - 1 ? "Siguiente ronda" : "Ver clasificación final";
+      showScreen("screenRoundEnd");
+    }
+
+    function showFinalScreen() {
+      const g = state.game;
+      const sorted = [...g.teams].sort((a, b) => b.totalScore - a.totalScore);
+      const topScore = sorted[0].totalScore;
+      const winners = sorted.filter(t => t.totalScore === topScore).map(t => t.name);
+      document.getElementById("winnerText").textContent =
+        winners.length > 1
+          ? `¡Empate entre ${winners.join(" y ")} con ${topScore} puntos!`
+          : `¡Ganador: ${winners[0]} con ${topScore} puntos!`;
+      renderScoreboard("scoreboardFinal", false);
+      showScreen("screenFinal");
+    }
+
+    function updateTickButtonLabel() {
+      document.getElementById("btnTickTurn").textContent = `Tic-tac: ${state.tickEnabled ? "ON" : "OFF"}`;
+    }
+
+    // Eventos
+    document.getElementById("gameTitleInput").value = state.title;
+    document.getElementById("gameTaglineInput").value = state.tagline;
+    document.getElementById("teamCountSelect").value = String(state.teamCount);
+    document.getElementById("cardLimitSelect").value = String(state.cardLimit);
+    document.getElementById("tickToggleSetup").checked = state.tickEnabled;
+
+    document.getElementById("gameTitleInput").addEventListener("input", e => { state.title = e.target.value; saveState(); renderBrand(); });
+    document.getElementById("gameTaglineInput").addEventListener("input", e => { state.tagline = e.target.value; saveState(); renderBrand(); });
+    document.getElementById("teamCountSelect").addEventListener("change", e => { state.teamCount = Number(e.target.value); saveState(); renderTeamsEditor(); });
+    document.getElementById("cardLimitSelect").addEventListener("change", e => { state.cardLimit = e.target.value; saveState(); });
+    document.getElementById("tickToggleSetup").addEventListener("change", e => { state.tickEnabled = e.target.checked; saveState(); });
+
+    document.getElementById("btnOpenDeck").addEventListener("click", () => { renderDeckManager(); showScreen("screenDeck"); });
+    document.getElementById("btnBackFromDeck").addEventListener("click", () => showScreen("screenSetup"));
+    document.getElementById("btnAddCard").addEventListener("click", () => {
+      const inp = document.getElementById("newCardInput");
+      const v = inp.value.trim();
+      if (!v) return;
+      state.deck.push(v);
+      inp.value = "";
+      saveState();
+      renderBrand();
+      renderDeckManager();
+    });
+    document.getElementById("searchCardInput").addEventListener("input", renderDeckManager);
+    document.getElementById("btnClearDeck").addEventListener("click", () => {
+      state.deck = [];
+      saveState();
+      renderBrand();
+      renderDeckManager();
+    });
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const box = document.getElementById("jsonBox");
+      box.style.display = "block";
+      box.value = JSON.stringify(state.deck, null, 2);
+      box.select();
+    });
+    document.getElementById("btnImportJson").addEventListener("click", () => {
+      document.getElementById("jsonBox").style.display = "block";
+      document.getElementById("btnApplyJson").style.display = "inline-block";
+    });
+    document.getElementById("btnApplyJson").addEventListener("click", () => {
+      try {
+        const arr = JSON.parse(document.getElementById("jsonBox").value);
+        if (!Array.isArray(arr)) throw new Error();
+        state.deck = arr.map(x => String(x).trim()).filter(Boolean);
+        saveState();
+        renderBrand();
+        renderDeckManager();
+      } catch {
+        alert("El JSON debe ser una lista de textos, por ejemplo: [\"Carta 1\", \"Carta 2\"]");
+      }
+    });
+
+    document.getElementById("btnShufflePreview").addEventListener("click", () => {
+      state.deck = shuffle(state.deck);
+      saveState();
+      document.getElementById("setupStatus").textContent = "Mazo barajado.";
+    });
+    document.getElementById("btnStartGame").addEventListener("click", startGame);
+    document.getElementById("btnStartTurn").addEventListener("click", startTurn);
+
+    document.getElementById("cardScene").addEventListener("click", () => {
+      if (turnLocked || cardRevealed || !state.game?.drawPile.length) return;
+      unlockAudio();
+      cardRevealed = true;
+      document.getElementById("card3d").classList.add("flipped");
+      document.getElementById("cardActions").style.display = "flex";
+    });
+
+    document.getElementById("btnCorrect").addEventListener("click", () => {
+      if (turnLocked || !cardRevealed) return;
+      sfx.ok();
+      const g = state.game;
+      const team = g.teams[g.currentTeam];
+      team.totalScore += 1;
+      team.roundScore += 1;
+      g.drawPile.shift();
+      renderScoreboard("scoreboardTurn", true);
+
+      if (g.drawPile.length === 0) {
+        clearInterval(timerInterval);
+        turnLocked = true;
+        handleRoundComplete();
+        return;
+      }
+      cardRevealed = false;
+      document.getElementById("card3d").classList.remove("flipped");
+      document.getElementById("cardActions").style.display = "none";
+      setTimeout(updateCardAndHud, 180);
+    });
+
+    document.getElementById("btnPass").addEventListener("click", () => {
+      if (turnLocked || !cardRevealed) return;
+      sfx.pass();
+      const g = state.game;
+      if (g.drawPile.length > 1) {
+        const current = g.drawPile.shift();
+        g.drawPile.push(current);
+      }
+      cardRevealed = false;
+      document.getElementById("card3d").classList.remove("flipped");
+      document.getElementById("cardActions").style.display = "none";
+      setTimeout(updateCardAndHud, 180);
+    });
+
+    document.getElementById("btnTickTurn").addEventListener("click", () => {
+      state.tickEnabled = !state.tickEnabled;
+      saveState();
+      updateTickButtonLabel();
+    });
+
+    document.getElementById("btnEndTurnEarly").addEventListener("click", () => finishTurn(false));
+
+    document.getElementById("btnNextRound").addEventListener("click", () => {
+      const g = state.game;
+      if (g.roundIndex < ROUNDS.length - 1) {
+        g.roundIndex += 1;
+        g.teams.forEach(t => { t.roundScore = 0; });
+        g.drawPile = shuffle(g.masterDeck);
+        prepareTurnScreen();
+      } else {
+        showFinalScreen();
+      }
+    });
+
+    document.getElementById("btnPlayAgain").addEventListener("click", startGame);
+    document.getElementById("btnAbortGame").addEventListener("click", () => { clearInterval(timerInterval); showScreen("screenSetup"); });
+    document.getElementById("btnAbortGame2").addEventListener("click", () => { clearInterval(timerInterval); showScreen("screenSetup"); });
+    document.getElementById("btnBackSetupFinal").addEventListener("click", () => showScreen("screenSetup"));
+
+    document.getElementById("btnShare").addEventListener("click", async () => {
+      const url = window.location.href;
+      if (navigator.share) {
+        try { await navigator.share({ title: state.title, url }); return; } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        alert("Enlace copiado al portapapeles.");
+      } catch {
+        prompt("Copia este enlace:", url);
+      }
+    });
+
+    renderBrand();
+    renderTeamsEditor();
+  </script>
+</body>
+</html>
+
