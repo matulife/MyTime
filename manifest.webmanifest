@@ -1,0 +1,19 @@
+{
+  "name": "My Time’s Up!",
+  "short_name": "My Time’s Up!",
+  "description": "Crea tu propio mazo, juega en 3 rondas y comparte el enlace.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f2c59",
+  "theme_color": "#0f2c59",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
